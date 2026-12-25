@@ -1,11 +1,11 @@
-id = "catharsis"
-name = "Catharsis - (Unofficial)"
+id = "hpa"
+name = "HypixelPackAdaptable - (HPA)"
 version = "1.0.0"
-description = "Unofficial Horizon port of Catharsis: lets resource packs made for it change SkyBlock's items, armour, menus and blocks."
+description = "Lets resource packs change Hypixel SkyBlock's items, armour, menus and blocks. Reads the packs made for Catharsis."
 authors = ["Kriby45"]
-credits = "Based on Catharsis 1.0.0-beta.23 by meowdding and its contributors, whose menu definitions and icon this includes."
+credits = "Based on Catharsis 1.0.0-beta.23 by meowdding and its contributors (MIT), adapted for Horizon. Includes its menu definitions."
 license = "MIT"
-homepage = "https://modrinth.com/mod/catharsis"
+homepage = "https://github.com/Kriby45/hpa-horizon"
 api = "0.2"
 side = "client"
 capabilities = ["registries"]
@@ -19,31 +19,31 @@ mixins = "4b21053b491513f3991272cca1898e39889de06c"
 [[native.module]]
 id = "stack"
 file = "crates/horizon-client/src/game/runtime/resource_tables.rs"
-name = "catharsis_stack"
+name = "hpa_stack"
 source = "src/game/stack.rs"
 
 [[native.module]]
 id = "blocks"
 file = "crates/horizon-client/src/game/runtime/resource_tables.rs"
-name = "catharsis_blocks"
+name = "hpa_blocks"
 source = "src/game/blocks.rs"
 
 [[native.module]]
 id = "client"
 file = "crates/horizon-client/src/game/runtime/resource_tables.rs"
-name = "catharsis_client"
+name = "hpa_client"
 source = "src/game/client.rs"
 
 [[native.module]]
 id = "packs_module"
 file = "crates/horizon-client/src/game/world/packs/mod.rs"
-name = "catharsis_packs"
+name = "hpa_packs"
 source = "src/game/packs.rs"
 
 [[native.module]]
 id = "armor"
 file = "crates/horizon-client/src/game/entities/armor_stands.rs"
-name = "catharsis_armor"
+name = "hpa_armor"
 source = "src/game/armor.rs"
 [[native.mixin]]
 id = "packs"
