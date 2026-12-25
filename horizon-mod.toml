@@ -1,0 +1,298 @@
+id = "catharsis"
+name = "Catharsis - (Unofficial)"
+version = "1.0.0"
+description = "Unofficial Horizon port of Catharsis: lets resource packs made for it change SkyBlock's items, armour, menus and blocks."
+authors = ["Kriby45"]
+credits = "Based on Catharsis 1.0.0-beta.23 by meowdding and its contributors, whose menu definitions and icon this includes."
+license = "MIT"
+homepage = "https://modrinth.com/mod/catharsis"
+api = "0.2"
+side = "client"
+capabilities = ["registries"]
+ported_from = { id = "catharsis", version = "1.0.0-beta.23", license = "MIT", url = "https://modrinth.com/mod/catharsis" }
+
+[native]
+game = "26.4.1"
+horizon = "0342a42bd8279d6d5ba4b06ef6f3271b797f5667"
+mixins = "4b21053b491513f3991272cca1898e39889de06c"
+
+[[native.module]]
+id = "stack"
+file = "crates/horizon-client/src/game/runtime/resource_tables.rs"
+name = "catharsis_stack"
+source = "src/game/stack.rs"
+
+[[native.module]]
+id = "blocks"
+file = "crates/horizon-client/src/game/runtime/resource_tables.rs"
+name = "catharsis_blocks"
+source = "src/game/blocks.rs"
+
+[[native.module]]
+id = "client"
+file = "crates/horizon-client/src/game/runtime/resource_tables.rs"
+name = "catharsis_client"
+source = "src/game/client.rs"
+
+[[native.module]]
+id = "packs_module"
+file = "crates/horizon-client/src/game/world/packs/mod.rs"
+name = "catharsis_packs"
+source = "src/game/packs.rs"
+
+[[native.module]]
+id = "armor"
+file = "crates/horizon-client/src/game/entities/armor_stands.rs"
+name = "catharsis_armor"
+source = "src/game/armor.rs"
+[[native.mixin]]
+id = "packs"
+target = "horizon_client::game::packs::startup_root"
+kind = "MODIFY_EXPRESSION_VALUE"
+selector = "packs::enabled(&all, selected)"
+require = 1
+ordinal = 0
+helper = "src/mixins/packs.rs"
+bindings = [{ name = "enabled", ty = "::std::vec::Vec<Pack>", value = "$value" }]
+
+[[native.mixin]]
+id = "bare"
+target = "horizon_client::game::packs::startup_root"
+kind = "WRAP_OPERATION"
+selector = "compose_root"
+require = 1
+ordinal = 0
+helper = "src/mixins/bare.rs"
+bindings = [
+    { name = "base", ty = "horizon_assets::resource_source::ResourceRoot", value = "$arg0" },
+    { name = "enabled", ty = "&[Pack]", value = "$arg1" },
+    { name = "original", ty = "impl FnOnce(horizon_assets::resource_source::ResourceRoot, &[Pack]) -> horizon_client::Result<horizon_assets::resource_source::ResourceRoot>", value = "$operation" },
+]
+
+[[native.mixin]]
+id = "root"
+target = "horizon_client::game::packs::compose_root"
+kind = "WRAP_OPERATION"
+selector = "horizon_assets::resource_source::ResourceRoot::new"
+require = 1
+ordinal = 0
+helper = "src/mixins/root.rs"
+bindings = [
+    { name = "prepared", ty = "::std::path::PathBuf", value = "$arg0" },
+    { name = "cache", ty = "::std::path::PathBuf", value = "$arg1" },
+    { name = "source", ty = "horizon_assets::resource_source::ResourceSource", value = "$arg2" },
+    { name = "original", ty = "impl FnOnce(::std::path::PathBuf, ::std::path::PathBuf, horizon_assets::resource_source::ResourceSource) -> horizon_assets::resource_source::ResourceRoot", value = "$operation" },
+]
+[[native.mixin]]
+id = "item"
+target = "horizon_client::game::item_draw::Game::resolve_item_uncached_into"
+kind = "MODIFY_EXPRESSION_VALUE"
+selector = "item_render::stack_view_shared(stack)"
+require = 1
+ordinal = 0
+helper = "src/mixins/item.rs"
+bindings = [
+    { name = "game", ty = "&Game<'_>", value = "&*self" },
+    { name = "value", ty = "::std::sync::Arc<horizon_assets::item_model::StackView>", value = "$value" },
+]
+
+[[native.mixin]]
+id = "item_as_is"
+target = "horizon_client::game::item_draw::Game::resolve_item_uncached_into"
+kind = "RETURN"
+helper = "src/mixins/item_as_is.rs"
+bindings = [
+    { name = "game", ty = "&Game<'_>", value = "&*self" },
+    { name = "stack", ty = "&ItemStack", value = "stack" },
+    { name = "display", ty = "DisplayContext", value = "display" },
+    { name = "owner", ty = "Option<&OwnerState>", value = "owner" },
+    { name = "seed", ty = "i32", value = "seed" },
+    { name = "value", ty = "ItemRenderState", value = "$value" },
+]
+[[native.mixin]]
+id = "worn_mobs_start"
+target = "horizon_client::game::armor_stands::Game::mob_armor_layers"
+kind = "HEAD"
+helper = "src/mixins/worn_mobs_start.rs"
+bindings = [
+    { name = "game", ty = "&Game<'_>", value = "&*self" },
+    { name = "m", ty = "&Mob", value = "m" },
+]
+
+[[native.mixin]]
+id = "worn_mobs"
+target = "horizon_client::game::armor_stands::Game::mob_armor_layers"
+kind = "RETURN"
+helper = "src/mixins/worn_mobs.rs"
+bindings = [
+    { name = "value", ty = "horizon_client::mobs::render::WornArmor<'_>", value = "$value" },
+]
+[[native.mixin]]
+id = "worn_players"
+target = "horizon_client::game::armor_stands::Game::armor_layers"
+kind = "WRAP_OPERATION"
+selector = "horizon_client::item_sync::equippable"
+require = 1
+ordinal = 0
+helper = "src/mixins/worn.rs"
+bindings = [
+    { name = "stack", ty = "&horizon_client::items::ItemStack", value = "$arg0" },
+    { name = "items", ty = "&horizon_client::items::Items", value = "$arg1" },
+    { name = "original", ty = "impl FnOnce(&horizon_client::items::ItemStack, &horizon_client::items::Items) -> Option<horizon_client::item_sync::Equippable>", value = "$operation" },
+]
+
+[[native.mixin]]
+id = "worn_stands"
+target = "horizon_client::game::armor_stands::Game::armor_stand_armor"
+kind = "WRAP_OPERATION"
+selector = "horizon_client::item_sync::equippable"
+require = 1
+ordinal = 0
+helper = "src/mixins/worn.rs"
+bindings = [
+    { name = "stack", ty = "&horizon_client::items::ItemStack", value = "$arg0" },
+    { name = "items", ty = "&horizon_client::items::Items", value = "$arg1" },
+    { name = "original", ty = "impl FnOnce(&horizon_client::items::ItemStack, &horizon_client::items::Items) -> Option<horizon_client::item_sync::Equippable>", value = "$operation" },
+]
+
+[[native.mixin]]
+id = "worn_stand_head"
+target = "horizon_client::game::armor_stands::Game::armor_stand_items"
+kind = "WRAP_OPERATION"
+selector = "horizon_client::item_sync::equippable"
+require = 1
+ordinal = 0
+helper = "src/mixins/worn.rs"
+bindings = [
+    { name = "stack", ty = "&horizon_client::items::ItemStack", value = "$arg0" },
+    { name = "items", ty = "&horizon_client::items::Items", value = "$arg1" },
+    { name = "original", ty = "impl FnOnce(&horizon_client::items::ItemStack, &horizon_client::items::Items) -> Option<horizon_client::item_sync::Equippable>", value = "$operation" },
+]
+
+[[native.mixin]]
+id = "worn_heads"
+target = "horizon_client::game::mob_blocks::Game::head_item_geometry"
+kind = "WRAP_OPERATION"
+selector = "horizon_client::item_sync::equippable"
+require = 1
+ordinal = 0
+helper = "src/mixins/worn.rs"
+bindings = [
+    { name = "stack", ty = "&horizon_client::items::ItemStack", value = "$arg0" },
+    { name = "items", ty = "&horizon_client::items::Items", value = "$arg1" },
+    { name = "original", ty = "impl FnOnce(&horizon_client::items::ItemStack, &horizon_client::items::Items) -> Option<horizon_client::item_sync::Equippable>", value = "$operation" },
+]
+
+[[native.mixin]]
+id = "stand_start"
+target = "horizon_client::game::armor_stands::Game::armor_stand_items"
+kind = "HEAD"
+helper = "src/mixins/stand_start.rs"
+bindings = [{ name = "stand", ty = "&ArmorStand", value = "a" }]
+
+[[native.mixin]]
+id = "stand"
+target = "horizon_client::game::armor_stands::Game::armor_stand_items"
+kind = "MODIFY_EXPRESSION_VALUE"
+selector = "skull_kind(&stack.item)"
+require = 1
+ordinal = 0
+helper = "src/mixins/stand.rs"
+bindings = [{ name = "kind", ty = "Option<&'static str>", value = "$value" }]
+
+[[native.mixin]]
+id = "stand_kept"
+target = "horizon_client::game::armor_stands::Game::stand_epoch"
+kind = "RETURN"
+helper = "src/mixins/stand_kept.rs"
+bindings = [{ name = "value", ty = "StandEpoch", value = "$value" }]
+
+[[native.mixin]]
+id = "frame"
+target = "horizon_client::game::options::Game::limit_frame"
+kind = "HEAD"
+helper = "src/mixins/frame.rs"
+bindings = [{ name = "game", ty = "&mut Game<'_>", value = "&mut *self" }]
+
+[[native.mixin]]
+id = "slot"
+target = "horizon_client::game::inventory_slots::Game::draw_slot_item"
+kind = "HEAD"
+helper = "src/mixins/slot.rs"
+bindings = [
+    { name = "slot", ty = "usize", value = "slot" },
+    { name = "stack", ty = "&Option<ItemStack>", value = "stack" },
+]
+
+[[native.mixin]]
+id = "carried"
+target = "horizon_client::game::inventory_slots::Game::draw_carried"
+kind = "HEAD"
+helper = "src/mixins/carried.rs"
+bindings = []
+
+[[native.mixin]]
+id = "meshes"
+target = "horizon_client::game::world_update::Game::advance_chunk_streaming"
+kind = "RETURN"
+helper = "src/mixins/meshes.rs"
+bindings = [
+    { name = "game", ty = "&Game<'_>", value = "&*self" },
+    { name = "value", ty = "(Uploads, Vec<Arc<horizon_client::chunk::Chunk>>)", value = "$value" },
+]
+
+[[native.mixin]]
+id = "edits"
+target = "horizon_client::game::world_update::Game::flush_immediate_meshes"
+kind = "HEAD"
+helper = "src/mixins/edits.rs"
+bindings = [{ name = "game", ty = "&mut Game<'_>", value = "&mut *self" }]
+
+[[native.mixin]]
+id = "nearby"
+target = "horizon_client::game::world_update::Game::flush_immediate_meshes"
+kind = "MODIFY_EXPRESSION_VALUE"
+selector = "self.world.nearby_dirty_sections([p.position.x.floor() as i32, p.position.y.floor() as i32, p.position.z.floor() as i32,], NEARBY_IMMEDIATE_DIST_SQ, IMMEDIATE_MESH_LIMIT,)"
+require = 1
+ordinal = 0
+helper = "src/mixins/nearby.rs"
+bindings = [
+    { name = "game", ty = "&Game<'_>", value = "&*self" },
+    { name = "value", ty = "Vec<(i32, i32, i32)>", value = "$value" },
+]
+
+[[native.mixin]]
+id = "kept_in_hand"
+target = "horizon_client::game::item_draw::Game::resolve_item_in_hand"
+kind = "MODIFY_EXPRESSION_VALUE"
+selector = "renderer.resolve_static_stack(stack, display)"
+require = 1
+ordinal = 0
+helper = "src/mixins/item_kept.rs"
+bindings = [
+    { name = "stack", ty = "&ItemStack", value = "stack" },
+    { name = "value", ty = "::std::option::Option<::std::sync::Arc<horizon_client::item_render::CachedStaticItem>>", value = "$value" },
+]
+
+[[native.mixin]]
+id = "kept_in_menus"
+target = "horizon_client::game::item_draw::Game::draw_item_model"
+kind = "MODIFY_EXPRESSION_VALUE"
+selector = "renderer.resolve_static_stack(stack, DisplayContext::Gui)"
+require = 1
+ordinal = 0
+helper = "src/mixins/item_kept.rs"
+bindings = [
+    { name = "stack", ty = "&ItemStack", value = "stack" },
+    { name = "value", ty = "::std::option::Option<::std::sync::Arc<horizon_client::item_render::CachedStaticItem>>", value = "$value" },
+]
+
+[[native.mixin]]
+id = "kept_in_hotbar"
+target = "horizon_client::game::hotbar_memo::Game::icon_is_static"
+kind = "RETURN"
+helper = "src/mixins/item_steady.rs"
+bindings = [
+    { name = "stack", ty = "&ItemStack", value = "stack" },
+    { name = "value", ty = "bool", value = "$value" },
+]
