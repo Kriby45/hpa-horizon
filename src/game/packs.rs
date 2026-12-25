@@ -5,7 +5,7 @@ use horizon_assets::resource_source::{Resource, ResourceRoot, ResourceSource};
 
 struct Source<'a>(&'a ResourceSource);
 
-impl ::catharsis::pack::Files for Source<'_> {
+impl ::hpa::pack::Files for Source<'_> {
     fn list(&self, prefix: &str) -> Vec<String> {
         self.0.list(prefix)
     }
@@ -16,10 +16,10 @@ impl ::catharsis::pack::Files for Source<'_> {
 
 /// Adds to each pack the folders its options turn on.
 pub fn turn_on(packs: &mut [Pack]) {
-    ::catharsis::begin_load();
+    ::hpa::begin_load();
     for pack in packs {
         let meta = pack.source.open().ok().and_then(|source| source.read("pack.mcmeta").ok());
-        for folder in meta.map(|meta| ::catharsis::pack_folders(&meta)).unwrap_or_default() {
+        for folder in meta.map(|meta| ::hpa::pack_folders(&meta)).unwrap_or_default() {
             if !pack.overlays.contains(&folder) {
                 pack.overlays.push(folder);
             }
@@ -30,12 +30,12 @@ pub fn turn_on(packs: &mut [Pack]) {
 /// Reads what the packs define and lays the files made from it over them.
 pub fn finish(root: ResourceRoot) -> ResourceRoot {
     let started = std::time::Instant::now();
-    let (files, sprites) = ::catharsis::load(&Source(root.source()));
+    let (files, sprites) = ::hpa::load(&Source(root.source()));
     if files.is_empty() {
         return root;
     }
     log::info!(
-        "Catharsis: {} files made from the resource packs in {:?}",
+        "HPA: {} files made from the resource packs in {:?}",
         files.len(),
         started.elapsed()
     );

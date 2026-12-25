@@ -38,12 +38,12 @@ pub fn take() -> Pieces {
 }
 
 fn pieces(assets: &ArmorStandAssets, items: &Items, m: &Mob) -> Pieces {
-    if !::catharsis::has_armor() {
+    if !::hpa::has_armor() {
         return Pieces::default();
     }
     ARMOR.map(|slot| {
         let stack = m.extra.slot_stack(slot)?;
-        let asset = crate::game::resource_tables::catharsis_stack::armor(stack)?;
+        let asset = crate::game::resource_tables::hpa_stack::armor(stack)?;
         let own = horizon_client::item_sync::equippable(stack, items)?;
         if own.slot != SLOT_NAMES[slot] {
             return None;
@@ -62,7 +62,7 @@ fn pieces(assets: &ArmorStandAssets, items: &Items, m: &Mob) -> Pieces {
 /// Notes whether the packs dress the head of the armour stand being drawn: it is drawn as
 /// armour then, not as a skull.
 pub fn look_at_head(head: Option<&horizon_client::items::ItemStack>) {
-    let dressed = head.and_then(crate::game::resource_tables::catharsis_stack::armor).is_some();
+    let dressed = head.and_then(crate::game::resource_tables::hpa_stack::armor).is_some();
     HEAD_DRESSED.set(dressed);
 }
 

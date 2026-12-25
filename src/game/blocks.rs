@@ -23,7 +23,7 @@ struct Island {
 /// The models where what depends on a place holds, and the block states that do.
 struct Placed {
     models: Models,
-    states: HashMap<u32, ::catharsis::blocks::Block>,
+    states: HashMap<u32, ::hpa::blocks::Block>,
 }
 
 #[derive(Default)]
@@ -57,8 +57,8 @@ struct Job {
 struct How {
     island: Arc<Island>,
     context: Arc<WorkerContext>,
-    loaded: Arc<::catharsis::pack::Loaded>,
-    world: Arc<::catharsis::world::World>,
+    loaded: Arc<::hpa::pack::Loaded>,
+    world: Arc<::hpa::world::World>,
     settings: Settings,
 }
 
@@ -82,7 +82,7 @@ thread_local! {
 }
 
 /// Puts the models of the island the player is on in place.
-pub fn look(game: &mut Game<'_>, loaded: &Arc<::catharsis::pack::Loaded>) {
+pub fn look(game: &mut Game<'_>, loaded: &Arc<::hpa::pack::Loaded>) {
     STATE.with_borrow_mut(|state| {
         if loaded.blocks.is_empty() && state.base.is_none() {
             return;
@@ -99,12 +99,12 @@ pub fn look(game: &mut Game<'_>, loaded: &Arc<::catharsis::pack::Loaded>) {
                 ..State::default()
             };
         }
-        let world = ::catharsis::world();
+        let world = ::hpa::world();
         let wanted = loaded.blocks.key(&world);
         if let Some((key, built)) = state.building.take() {
             match built.try_recv() {
                 Ok(Some(island)) if Some(&key) == wanted.as_ref() => {
-                    log::info!("Catharsis: this island's blocks are in place");
+                    log::info!("HPA: this island's blocks are in place");
                     install(game, state, Some(Arc::new(island)));
                 }
                 Ok(Some(_)) => {}
@@ -148,8 +148,8 @@ fn build(
     game: &Game<'_>,
     state: &State,
     key: String,
-    loaded: Arc<::catharsis::pack::Loaded>,
-    world: Arc<::catharsis::world::World>,
+    loaded: Arc<::hpa::pack::Loaded>,
+    world: Arc<::hpa::world::World>,
 ) -> Option<(String, Receiver<Option<Island>>)> {
     let base = state.base.as_ref()?.0.clone();
     let root = ResourceRoot::new(
@@ -161,7 +161,7 @@ fn build(
     let (send, built) = channel();
     let name = key.clone();
     std::thread::Builder::new()
-        .name("Catharsis blocks".into())
+        .name("HPA blocks".into())
         .spawn(move || {
             // The terrain is drawn with the sprites already on the graphics card: every table
             // lists them in the same order.
@@ -169,7 +169,7 @@ fn build(
                 base.sprite_layers.iter().map(|(name, layer)| (*layer, name.clone())).collect();
             order.sort();
             let order: Vec<_> = order.into_iter().map(|(_, name)| name).collect();
-            let models = |states: ::catharsis::blocks::States| -> Result<Models> {
+            let models = |states: ::hpa::blocks::States| -> Result<Models> {
                 let files = states.into_iter();
                 let files = files.map(|(name, bytes)| (name, Resource::bytes(bytes))).collect();
                 let root = root.clone().with_runtime_textures(files, order.clone());
@@ -193,7 +193,7 @@ fn build(
                 let states = |placed| {
                     let mut states = blocks.states(&world, placed);
                     // With nothing replaced everywhere, the table still has to be one of its own.
-                    states.entry("assets/catharsis/blocks".into()).or_default();
+                    states.entry("assets/hpa/blocks".into()).or_default();
                     states
                 };
                 let plain = models(states(false))?;
@@ -210,7 +210,7 @@ fn build(
             };
             let island = build();
             if let Err(error) = &island {
-                log::warn!("Catharsis: this island keeps its usual blocks: {error}");
+                log::warn!("HPA: this island keeps its usual blocks: {error}");
             }
             let _ = send.send(island.ok());
         })
@@ -219,9 +219,9 @@ fn build(
 }
 
 /// A block state as the rules read it.
-fn block(state: &horizon_world::chunk::BlockState) -> ::catharsis::blocks::Block {
+fn block(state: &horizon_world::chunk::BlockState) -> ::hpa::blocks::Block {
     let properties = state.properties.iter().map(|(k, v)| (k.to_string(), v.to_string()));
-    ::catharsis::blocks::Block { id: state.name.to_string(), properties: properties.collect() }
+    ::hpa::blocks::Block { id: state.name.to_string(), properties: properties.collect() }
 }
 
 fn how(game: &Game<'_>, island: &Arc<Island>) -> Option<Arc<How>> {
@@ -229,8 +229,8 @@ fn how(game: &Game<'_>, island: &Arc<Island>) -> Option<Arc<How>> {
     Some(Arc::new(How {
         island: island.clone(),
         context: game.worker_context(),
-        loaded: ::catharsis::loaded()?,
-        world: ::catharsis::world(),
+        loaded: ::hpa::loaded()?,
+        world: ::hpa::world(),
         settings: Settings {
             nether: s.nether_shading,
             shader_pack_lighting: s.shader_pack_lighting,
@@ -337,7 +337,7 @@ impl Workers {
         let queue = Arc::new(Mutex::new(queue));
         for _ in 0..2 {
             let (queue, send) = (queue.clone(), send.clone());
-            let _ = std::thread::Builder::new().name("Catharsis sections".into()).spawn(move || {
+            let _ = std::thread::Builder::new().name("HPA sections".into()).spawn(move || {
                 loop {
                     let job = queue.lock().unwrap_or_else(|e| e.into_inner()).recv();
                     let Ok(Job { key, turn, region, mesh, how }) = job else { return };

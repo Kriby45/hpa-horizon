@@ -5,8 +5,8 @@ use serde_json::Value;
 
 pub struct View<'a>(pub &'a StackView);
 
-fn read(value: &Value) -> ::catharsis::json::Json {
-    use ::catharsis::json::Json;
+fn read(value: &Value) -> ::hpa::json::Json {
+    use ::hpa::json::Json;
     match value {
         Value::Null => Json::Null,
         Value::Bool(on) => Json::Bool(*on),
@@ -17,11 +17,11 @@ fn read(value: &Value) -> ::catharsis::json::Json {
     }
 }
 
-impl ::catharsis::sky::Stack for View<'_> {
+impl ::hpa::sky::Stack for View<'_> {
     fn item(&self) -> &str {
         &self.0.item
     }
-    fn component(&self, key: &str) -> Option<::catharsis::json::Json> {
+    fn component(&self, key: &str) -> Option<::hpa::json::Json> {
         self.0.patch.get(key)?.as_ref().map(read)
     }
 }
@@ -29,10 +29,10 @@ impl ::catharsis::sky::Stack for View<'_> {
 /// `stack` with the packs' model for it, and whether a model that draws nothing leaves the
 /// stack as it is; `None` when the packs have no model for it.
 pub fn changed(models: &ItemModels, stack: &StackView) -> Option<(StackView, bool)> {
-    if !::catharsis::active() {
+    if !::hpa::active() {
         return None;
     }
-    let plan = ::catharsis::item(&View(stack), &|id| models.definitions.contains_key(id))?;
+    let plan = ::hpa::item(&View(stack), &|id| models.definitions.contains_key(id))?;
     let mut changed = stack.clone();
     changed.patch.insert("minecraft:item_model".to_owned(), Some(Value::String(plan.model)));
     if let Some(data) = plan.data.and_then(|data| serde_json::from_str(&data.write()).ok()) {
@@ -43,8 +43,8 @@ pub fn changed(models: &ItemModels, stack: &StackView) -> Option<(StackView, boo
 
 /// The equipment asset the packs give a worn stack.
 pub fn armor(stack: &horizon_client::items::ItemStack) -> Option<String> {
-    if stack.data().is_none() || !::catharsis::has_armor() {
+    if stack.data().is_none() || !::hpa::has_armor() {
         return None;
     }
-    ::catharsis::armor(&View(&stack_view_shared(stack)))
+    ::hpa::armor(&View(&stack_view_shared(stack)))
 }
