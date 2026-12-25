@@ -1,4 +1,4 @@
-fn catharsis_item_as_is(
+fn hpa_item_as_is(
     game: &Game<'_>,
     stack: &ItemStack,
     display: DisplayContext,
@@ -7,7 +7,7 @@ fn catharsis_item_as_is(
     value: ItemRenderState,
 ) -> ItemRenderState {
     // The packs' model leaves the item as it is: draw the stack's own.
-    if !::catharsis::fall_through(false) || !value.layers.is_empty() {
+    if !::hpa::fall_through(false) || !value.layers.is_empty() {
         return value;
     }
     let view = item_render::stack_view_shared(stack);

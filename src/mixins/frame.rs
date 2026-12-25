@@ -1,4 +1,4 @@
-fn catharsis_frame(game: &mut Game<'_>) {
-    ::catharsis::draw_slot(None);
-    crate::game::resource_tables::catharsis_client::frame(game);
+fn hpa_frame(game: &mut Game<'_>) {
+    ::hpa::draw_slot(None);
+    crate::game::resource_tables::hpa_client::frame(game);
 }

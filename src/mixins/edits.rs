@@ -1,3 +1,3 @@
-fn catharsis_edits(game: &mut Game<'_>) {
-    crate::game::resource_tables::catharsis_blocks::put_off(game);
+fn hpa_edits(game: &mut Game<'_>) {
+    crate::game::resource_tables::hpa_blocks::put_off(game);
 }
