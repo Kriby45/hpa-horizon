@@ -123,15 +123,15 @@ fn asset(id: &str, layers: &[String], files: &dyn Files, made: &mut Made) -> Str
                 let Some((namespace, path)) = texture.split_once(':') else { continue };
                 let Some(bytes) = files.read(&format!("assets/{namespace}/{path}")) else { continue };
                 let copy = format!("{name}/{i}");
-                made.files.insert(format!("assets/catharsis/textures/entity/equipment/{kind}/{copy}.png"), bytes);
-                names.push(Json::object([("texture", format!("catharsis:{copy}").as_str().into())]));
+                made.files.insert(format!("assets/hpa/textures/entity/equipment/{kind}/{copy}.png"), bytes);
+                names.push(Json::object([("texture", format!("hpa:{copy}").as_str().into())]));
             }
             kinds.push((kind.to_owned(), Json::List(names)));
         }
     }
     let json = Json::object([("layers", Json::Object(kinds))]);
-    made.files.insert(format!("assets/catharsis/equipment/{name}.json"), json.write().into_bytes());
-    format!("catharsis:{name}")
+    made.files.insert(format!("assets/hpa/equipment/{name}.json"), json.write().into_bytes());
+    format!("hpa:{name}")
 }
 
 /// The definition of a worn stack: by its SkyBlock id, else by the model the server gave it.
@@ -160,13 +160,13 @@ mod tests {
         let layer = |class: Option<&str>| {
             let world = World { class: class.map(str::to_owned), ..World::default() };
             let id = of(&all, &stack).unwrap().asset(&stack, &world).unwrap().to_owned();
-            let path = format!("assets/catharsis/equipment/{}.json", id.strip_prefix("catharsis:").unwrap());
+            let path = format!("assets/hpa/equipment/{}.json", id.strip_prefix("hpa:").unwrap());
             String::from_utf8(made.files[&path].clone()).unwrap()
         };
         assert_eq!(layer(Some("mage")), r#"{"layers":{"humanoid":[{"texture":"p:mage"}]}}"#);
         assert!(layer(None).contains("p:x"));
         let odd = layer(Some("tank"));
-        assert!(odd.contains("humanoid_leggings") && odd.contains("catharsis:armor/skyblock/adaptive_boots/"));
+        assert!(odd.contains("humanoid_leggings") && odd.contains("hpa:armor/skyblock/adaptive_boots/"));
         assert_eq!(made.files.values().filter(|bytes| *bytes == b"png").count(), 2);
         let by_model = Fake::new("minecraft:leather_boots", r#"{"minecraft:item_model":"skyblock:adaptive_boots"}"#);
         assert!(of(&all, &by_model).is_some());

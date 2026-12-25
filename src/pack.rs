@@ -155,8 +155,8 @@ pub fn overrides_hypixel(meta: &Json) -> Option<bool> {
 // ---- definitions ----------------------------------------------------------------------------
 
 /// Where the mod's own resources keep the menus Catharsis brings.
-const OWN_MENUS: &str = "assets/catharsis/repo/guis.json";
-const OWN_TEXTURES: &str = "assets/catharsis/repo/misc_items.json";
+const OWN_MENUS: &str = "assets/hpa/repo/guis.json";
+const OWN_TEXTURES: &str = "assets/hpa/repo/misc_items.json";
 
 /// Everything the packs in use define.
 #[derive(Default)]
@@ -184,7 +184,7 @@ impl Loaded {
         let mut made = Made::default();
         let mut spans = HashMap::new();
         let mut packs = false;
-        for path in names.iter().filter(|path| path.ends_with(".json") && !path.starts_with("assets/catharsis/repo/")) {
+        for path in names.iter().filter(|path| path.ends_with(".json") && !path.starts_with("assets/hpa/repo/")) {
             let Some((namespace, rest)) = path.strip_prefix("assets/").and_then(|p| p.split_once('/')) else {
                 continue;
             };
@@ -313,7 +313,7 @@ pub mod tests {
 
     #[test]
     fn choices_are_kept() {
-        let folder = std::env::temp_dir().join(format!("catharsis-choices-{}", std::process::id()));
+        let folder = std::env::temp_dir().join(format!("hpa-choices-{}", std::process::id()));
         let file = folder.join("a/packs.json");
         let choices = Choices::from([("x".into(), false)]);
         write_choices(&file, &choices).unwrap();
@@ -323,7 +323,7 @@ pub mod tests {
     }
 
     #[test]
-    fn nothing_changes_without_a_catharsis_pack() {
+    fn nothing_changes_without_a_hpa_pack() {
         let files = Fake::new(&[
             ("assets/minecraft/items/stone.json", r#"{"model":{"type":"minecraft:model","model":"block/stone"}}"#),
             (OWN_MENUS, r#"[{"target":{"type":"title","title":".*"},"layout":[]}]"#),

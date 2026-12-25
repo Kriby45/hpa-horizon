@@ -1,4 +1,4 @@
-//! Reads a real pack, unpacked in the folder `CATHARSIS_PACK` names; skipped without one.
+//! Reads a real pack, unpacked in the folder `HPA_PACK` names; skipped without one.
 
 use std::collections::BTreeMap;
 use std::path::{Path, PathBuf};
@@ -33,12 +33,12 @@ impl Files for Folder {
 
 #[test]
 fn reads_the_pack() {
-    let Some(root) = std::env::var_os("CATHARSIS_PACK").map(PathBuf::from) else { return };
+    let Some(root) = std::env::var_os("HPA_PACK").map(PathBuf::from) else { return };
     let meta = Json::read(&std::fs::read(root.join("pack.mcmeta")).unwrap()).unwrap();
     let on = overlays(&meta, &toggles(&meta), &Choices::new());
     let mut files = Folder(BTreeMap::new());
     // The game's own block states, unpacked too.
-    if let Some(game) = std::env::var_os("CATHARSIS_GAME").map(PathBuf::from) {
+    if let Some(game) = std::env::var_os("HPA_GAME").map(PathBuf::from) {
         files.add(&game, &game.join("assets"));
     }
     files.add(&root, &root.join("assets"));
@@ -48,7 +48,7 @@ fn reads_the_pack() {
     let own = Path::new(env!("CARGO_MANIFEST_DIR"));
     files.add(own, &own.join("assets"));
     let (loaded, generated) = Loaded::read(&files);
-    if let Some(out) = std::env::var_os("CATHARSIS_OUT").map(PathBuf::from) {
+    if let Some(out) = std::env::var_os("HPA_OUT").map(PathBuf::from) {
         for (name, bytes) in &generated {
             let path = out.join(name);
             std::fs::create_dir_all(path.parent().unwrap()).unwrap();
@@ -95,7 +95,7 @@ fn reads_the_pack() {
     }
 
     // Every item of a table of `id`, `item_model` and vanilla item, when one is given.
-    let Some(table) = std::env::var_os("CATHARSIS_ITEMS") else { return };
+    let Some(table) = std::env::var_os("HPA_ITEMS") else { return };
     loaded.overrides_hypixel = true;
     let (mut drawn, mut missed) = (0, Vec::new());
     let table = String::leak(std::fs::read_to_string(table).unwrap());

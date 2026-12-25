@@ -1,5 +1,6 @@
-//! An unofficial Horizon port of Catharsis (https://github.com/meowdding/catharsis), the mod
-//! that lets resource packs change SkyBlock's items, armour, menus and blocks.
+//! HypixelPackAdaptable (HPA): lets resource packs change SkyBlock's items, armour, menus and
+//! blocks. Based on Catharsis (https://github.com/meowdding/catharsis), adapted for Horizon; what
+//! is named `catharsis` here is the format of the packs made for it.
 //!
 //! This crate reads the packs and decides what is drawn; the files in `game` and `mixins` are
 //! compiled into the game and ask it.
@@ -71,7 +72,7 @@ fn game_folder() -> PathBuf {
 }
 
 fn choices_file() -> PathBuf {
-    game_folder().join("config/catharsis/packs.json")
+    game_folder().join("config/hpa/packs.json")
 }
 
 // ---- what the game asks ---------------------------------------------------------------------
