@@ -1,9 +1,9 @@
 id = "hpa"
 name = "HypixelPackAdaptable - (HPA)"
-version = "1.0.0"
-description = "Lets resource packs change Hypixel SkyBlock's items, armour, menus and blocks. Reads the packs made for Catharsis."
+version = "1.0.1"
+description = "Gives Hypixel SkyBlock a new look with your resource packs: items, armour, menus and blocks can each have their own models and textures. Works with the packs made for Catharsis, and puts each pack's options in the mod's settings."
 authors = ["Kriby45"]
-credits = "Based on Catharsis 1.0.0-beta.23 by meowdding and its contributors (MIT), adapted for Horizon. Includes its menu definitions."
+credits = "Based on the features of Catharsis. Developed with Claude: Opus 5.6."
 license = "MIT"
 homepage = "https://github.com/Kriby45/hpa-horizon"
 api = "0.2"
