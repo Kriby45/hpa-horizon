@@ -1,6 +1,6 @@
 id = "hpa"
 name = "HypixelPackAdaptable - (HPA)"
-version = "1.0.1"
+version = "1.0.2"
 description = "Gives Hypixel SkyBlock a new look with your resource packs: items, armour, menus and blocks can each have their own models and textures. Works with the packs made for Catharsis, and puts each pack's options in the mod's settings."
 authors = ["Kriby45"]
 credits = "Based on the features of Catharsis. Developed with Claude: Opus 5.6."
@@ -13,7 +13,7 @@ ported_from = { id = "catharsis", version = "1.0.0-beta.23", license = "MIT", ur
 
 [native]
 game = "26.4.1"
-horizon = "0342a42bd8279d6d5ba4b06ef6f3271b797f5667"
+horizon = "fbf1ec3bd1fa6b7749fb4e9c66f58f94a2e6c5b6"
 mixins = "4b21053b491513f3991272cca1898e39889de06c"
 
 [[native.module]]
