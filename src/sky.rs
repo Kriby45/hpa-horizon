@@ -261,9 +261,12 @@ pub fn property(property: &Json, stack: &dyn Stack, world: &World) -> Value {
     let nested = || property.get("properties").or_else(|| property.get("conditions"));
     match name {
         // The model the item had before this mod gave it the pack's.
+        // A name from Hypixel's own pack stands for the plain item: packs made to replace that
+        // pack tell its states apart by the item (a katana is a golden sword while its ability runs).
         "component" | "minecraft:component" => {
             let model = stack.component("minecraft:item_model");
-            text(Some(model.as_ref().and_then(Json::str).unwrap_or(stack.item()).to_owned()))
+            let model = model.as_ref().and_then(Json::str).filter(|m| !m.starts_with("hypixel_skyblock:"));
+            text(Some(model.unwrap_or(stack.item()).to_owned()))
         }
         "data_type" => data_type(property.text("data_type").unwrap_or_default(), stack),
         "enchanted_book_level" => {
@@ -408,5 +411,19 @@ pub mod tests {
             let text = format!(r#"{{"minecraft:profile":{{"properties":{properties}}}}}"#);
             assert_eq!(head_texture(&Fake::new("minecraft:player_head", &text)).as_deref(), Some("abc"));
         }
+    }
+
+    #[test]
+    fn a_name_of_hypixels_pack_stands_for_the_plain_item() {
+        let asked = Json::parse(r#"{"property":"component","component":"item_model"}"#).unwrap();
+        let of = |item: &'static str, components: &str| {
+            property(&asked, &Fake::new(item, components), &World::default()).text()
+        };
+        let katana = r#"{"minecraft:item_model":"hypixel_skyblock:item/slayer/enderman/weapons/katanas/atomsplit_katana"}"#;
+        assert_eq!(of("minecraft:diamond_sword", katana), Some(case("minecraft:diamond_sword")));
+        assert_eq!(of("minecraft:golden_sword", katana), Some(case("minecraft:golden_sword")));
+        assert_eq!(of("minecraft:diamond_sword", "{}"), Some(case("minecraft:diamond_sword")));
+        let other = r#"{"minecraft:item_model":"minecraft:stick"}"#;
+        assert_eq!(of("minecraft:diamond_sword", other), Some(case("minecraft:stick")));
     }
 }
